@@ -1,0 +1,21 @@
+{
+  "name": "colum",
+  "version": "1.0.0",
+  "description": "Tablero Kanban en español para organizar proyectos y seguir su avance.",
+  "author": {
+    "name": "Joaquin Rodrigo Vera Chávez",
+    "url": "https://github.com/JoaV2606"
+  },
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node preview.mjs",
+    "desktop": "node local.mjs",
+    "build": "node build.mjs",
+    "pages:build": "node build.mjs --pages"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

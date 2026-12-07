@@ -1,0 +1,6 @@
+dist/
+dist-pages/
+.colum/
+.env*
+!.env.example
+
