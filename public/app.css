@@ -85,6 +85,19 @@ kbd { margin-left: auto; border: 1px solid #e2e3ee; border-radius: 4px; width: 1
 .hero h1 { font-size: clamp(1.85rem, 3vw, 2.63rem); line-height: 1.12; font-weight: 750; letter-spacing: -.046em; margin: 10px 0 7px; overflow-wrap: anywhere; }
 .hero p { font-size: .94rem; line-height: 1.45; color: #e3def9; max-width: 600px; white-space: pre-line; }
 .hero p:empty { display: none; }
+.home-hero .hero-inner { align-items: center; flex-wrap: wrap; }
+.home-hero h1 { margin-top: 0; }
+.home-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.home-shortcuts, .home-recent { display: grid; gap: 13px; margin-top: 16px; }
+.home-shortcuts { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.home-recent { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.home-shortcut { display: flex; align-items: center; padding: 13px; gap: 9px; text-align: left; font-weight: 650; }
+.home-shortcut:hover { background: #f4f1ff; border-color: #d9d0fb; }
+.home-shortcut strong { margin-left: auto; color: var(--primary); }
+.home-panel { overflow: hidden; }
+.home-panel h2 { padding: 15px; border-bottom: 1px solid var(--line); }
+.home-panel strong { overflow-wrap: anywhere; }
+.home-panel .page-row { min-height: 54px; }
 .avatar { display: inline-grid; place-items: center; flex: none; width: 25px; height: 25px; border-radius: 50%;
   font-size: .67rem; font-weight: 800; color: #4d39a6; background: #e7e1fe; white-space: nowrap; }
 .avatar.pink { background: #f9ddef; color: #95376e; }
@@ -264,6 +277,7 @@ th:first-child { min-width: 225px; }
   .mobile-only .icon-button { border-color: transparent; background: transparent; width: 28px; min-height: 28px; }
 }
 @media (max-width: 570px) {
+  .home-shortcuts, .home-recent { grid-template-columns: 1fr; }
   .board-page,.subpage,.topbar { padding-inline: 12px; }
   .board-page,.subpage { padding-top: 14px; }
   .topbar { min-height: 52px; }

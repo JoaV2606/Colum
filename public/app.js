@@ -1,6 +1,7 @@
 import { createPageEditor } from './editor.js';
 
 const paths = {
+  home:'<path d="m3 10 9-7 9 7m-2-1v11H5V9m5 11v-6h4v6"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/>',
   board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16"/>',
   list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -50,7 +51,7 @@ const memory = {
   set(key,value) { try { localStorage.setItem(storagePrefix+key,JSON.stringify(value)); } catch { /* Preferences are optional. */ } }
 };
 const s = {
-  spaces:[], space:null, view:'kanban', boardId:null, pageId:null, query:'', side:false, menu:null,
+  spaces:[], space:null, view:'home', boardId:null, pageId:null, query:'', side:false, menu:null,
   mode:'grid', boardMode:'kanban', boardStart:'', boardEnd:'',
   filters:{priority:'', assignee:'', due:'', label:''}, favorites:memory.get('favorites', []),
 };
@@ -90,7 +91,7 @@ const editor = createPageEditor({
       if (s.view==='page' && s.pageId===page) {
         const breadcrumb=root.querySelector('.breadcrumb strong');
         if (breadcrumb) breadcrumb.textContent=pageNow().title;
-      } else if (['pages','tasks'].includes(s.view)) render();
+      } else if (['home','pages','tasks'].includes(s.view)) render();
     }
     return space.pages.find(item=>item.id===page);
   },
@@ -112,18 +113,18 @@ const avatar = (person, cls = '') => {
   return '<span class="avatar '+tone+' '+cls+'" title="'+e(person.name)+'" aria-label="'+e(person.name)+'">'+e(initials(person.name))+'</span>';
 };
 const brand = () => '<span class="brand"><img width="34" height="34" src="./favicon.svg" alt=""><span>Colum<span class="brand-period">.</span></span></span>';
-const nav = (glyph,label,key) => '<button type="button" class="side-link '+(s.view===key?'current':'')+'" data-action="navigate" data-view="'+key+'">'+icon(glyph)+'<span>'+label+'</span></button>';
+const nav = (glyph,label,key) => '<button type="button" class="side-link '+(s.view===key?'current':'')+'" data-action="navigate" data-view="'+key+'"'+(s.view===key?' aria-current="page"':'')+'>'+icon(glyph)+'<span>'+label+'</span></button>';
 const boardIcon = (board, extra = '') => '<span class="board-icon tone-'+e(board.theme)+' '+extra+'">'+icon(board.icon)+'</span>';
 const itemData = (board,list,card) => 'data-board="'+e(board.id)+'" data-list="'+e(list.id)+'"'+(card?' data-card="'+e(card.id)+'"':'');
 const isFavorite = id => s.favorites.includes(s.space.id + '/' + id);
 
 function sidebar() {
   return '<aside class="sidebar '+(s.side?'shown':'')+'" aria-label="Navegación">'+
-    '<div class="logo-row"><button type="button" class="brand-button" data-action="navigate" data-view="boards" aria-label="Colum, mis tableros">'+brand()+'</button>'+
+    '<div class="logo-row"><button type="button" class="brand-button" data-action="navigate" data-view="home" aria-label="Colum, inicio">'+brand()+'</button>'+
     '<span class="mobile-only">'+square('close','Cerrar menú','toggle-sidebar')+'</span></div>'+
     '<button type="button" class="workspace" data-action="workspaces" aria-expanded="'+(s.menu?.kind==='workspaces')+'">'+
       '<span class="workspace-icon">'+e(initials(s.space.name))+'</span><span><strong>'+e(s.space.name)+'</strong><small>Espacio de trabajo</small></span>'+icon('chevron',16)+'</button>'+
-    '<div class="side-section"><h2>ESPACIO</h2>'+nav('text','Páginas','pages')+nav('checkSquare','Tareas de las páginas','tasks')+nav('grid','Mis tableros','boards')+nav('activity','Actividad','activity')+'</div>'+
+    '<div class="side-section"><h2>ESPACIO</h2>'+nav('home','Inicio','home')+nav('text','Páginas','pages')+nav('checkSquare','Tareas de las páginas','tasks')+nav('grid','Mis tableros','boards')+nav('activity','Actividad','activity')+'</div>'+
     '<div class="side-section boards-nav"><h2>TABLEROS '+square('plus','Crear tablero','board-add')+'</h2>'+
       [...s.space.boards].sort((a,b)=>Number(isFavorite(b.id))-Number(isFavorite(a.id))).map(board =>
         '<button type="button" class="side-link board-link '+(s.view==='kanban'&&s.boardId===board.id?'current':'')+'" data-action="open-board" data-board="'+e(board.id)+'">'+boardIcon(board)+'<span>'+e(board.title)+'</span>'+(isFavorite(board.id)?icon('star',13):'')+'</button>').join('')+
@@ -132,9 +133,9 @@ function sidebar() {
       '<p class="storage-note">'+icon('checkSquare',16)+'<span>'+(demoMode?'Guardado en este navegador':'Guardado en este equipo')+'</span></p></div></aside>';
 }
 function topbar() {
-  const title = ({boards:'Mis tableros',activity:'Actividad',pages:'Páginas',tasks:'Tareas de las páginas'})[s.view] || (s.view==='page'?pageNow()?.title:boardNow()?.title) || 'Colum';
+  const title = ({home:'Inicio',boards:'Mis tableros',activity:'Actividad',pages:'Páginas',tasks:'Tareas de las páginas'})[s.view] || (s.view==='page'?pageNow()?.title:boardNow()?.title) || 'Colum';
   return '<header class="topbar"><div class="breadcrumb"><span class="mobile-only">'+square('menu','Abrir menú','toggle-sidebar')+'</span>'+
-    '<button type="button" data-action="navigate" data-view="boards" class="crumb-home">'+e(s.space.name)+'</button>'+icon('next',13)+'<strong>'+e(title)+'</strong></div>'+
+    '<button type="button" data-action="navigate" data-view="home" class="crumb-home">'+e(s.space.name)+'</button>'+icon('next',13)+'<strong>'+e(title)+'</strong></div>'+
     '<div class="top-actions"><button type="button" class="quick-search" data-action="search" aria-label="Buscar">'+icon('search',17)+'<span>Buscar</span><kbd>/</kbd></button></div></header>';
 }
 function heading(board) {
@@ -207,6 +208,30 @@ function table(board) {
 function pageHeader(title, description, action = '') {
   return '<div class="page-heading"><div><h1>'+e(title)+'</h1><p>'+e(description)+'</p></div>'+action+'</div>';
 }
+function homePage() {
+  const recentPages=[...pages()].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,4);
+  const recentBoards=[...s.space.boards].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,4);
+  const open=pageTasks().filter(({block})=>!block.done).length;
+  const sections=[
+    ['grid','Mis tableros','boards',s.space.boards.length],
+    ['text','Páginas','pages',pages().length],
+    ['checkSquare','Tareas pendientes','tasks',open]
+  ];
+  return '<div class="subpage home-page"><section class="hero theme-indigo home-hero"><div class="hero-inner">'+
+    '<div class="hero-copy"><h1>Inicio</h1><p>'+e(s.space.name)+'</p></div>'+
+    '<div class="home-actions">'+btn('plus','Nueva página','page-add','','button')+
+    btn('plus','Nuevo tablero','board-add','','button primary')+'</div></div></section>'+
+    '<nav class="home-shortcuts" aria-label="Secciones del espacio">'+sections.map(([glyph,label,view,count])=>
+      '<button type="button" class="surface home-shortcut" data-action="navigate" data-view="'+view+'">'+
+      '<span class="stat-icon">'+icon(glyph,19)+'</span><span>'+label+'</span><strong>'+count+'</strong></button>'
+    ).join('')+'</nav><div class="home-recent">'+
+    '<section class="surface home-panel"><h2>Tableros recientes</h2>'+
+    (recentBoards.length?recentBoards.map(board=>'<button type="button" class="page-row" data-action="open-board" '+boardData(board)+'>'+
+      boardIcon(board)+'<strong>'+e(board.title)+'</strong>'+icon('next',15)+'</button>').join(''):'<p class="empty">Todavía no hay tableros.</p>')+'</section>'+
+    '<section class="surface home-panel"><h2>Páginas recientes</h2>'+
+    (recentPages.length?recentPages.map(page=>'<button type="button" class="page-row" data-action="page-open" '+pageData(page)+'>'+
+      '<span class="board-icon">'+icon('text',17)+'</span><strong>'+e(page.title)+'</strong>'+icon('next',15)+'</button>').join(''):'<p class="empty">Todavía no hay páginas.</p>')+'</section></div></div>';
+}
 function boardsPage() {
   const boards = s.space.boards;
   const cards = boards.flatMap(allCards);
@@ -258,8 +283,9 @@ function pageView(page) {
     (children.length?'<section class="page-children"><h2>Subpáginas</h2>'+
       children.map(child=>btn('text',child.title,'page-open',pageData(child),'button')).join('')+'</section>':'')+'</div>';
 }
+const pageTasks = () => pages().flatMap(page=>page.blocks.filter(block=>block.type==='task'&&block.text.trim()).map(block=>({page,block})));
 function tasksView() {
-  const tasks=pages().flatMap(page=>page.blocks.filter(block=>block.type==='task'&&block.text.trim()).map(block=>({page,block})));
+  const tasks=pageTasks();
   const open=tasks.filter(({block})=>!block.done).length;
   return '<div class="subpage">'+pageHeader('Tareas de las páginas',open+' pendientes · '+(tasks.length-open)+' completadas',
     btn('plus','Nueva tarea','page-task-add','','button primary'))+
@@ -272,9 +298,9 @@ function tasksView() {
 function render() {
   if (!s.space) return;
   const scroll = root.querySelector('.kanban')?.scrollLeft;
-  const screens={boards:boardsPage,activity:activityPage,pages:pagesView,tasks:tasksView,
+  const screens={home:homePage,boards:boardsPage,activity:activityPage,pages:pagesView,tasks:tasksView,
     page:()=>pageView(pageNow()),kanban:()=>boardNow()?kanban(boardNow()):boardsPage()};
-  const contents = (screens[s.view] || boardsPage)();
+  const contents = (screens[s.view] || homePage)();
   root.innerHTML = '<div class="shell">'+sidebar()+(s.side?'<button class="side-shade" data-action="toggle-sidebar" aria-label="Cerrar menú"></button>':'')+
     '<main class="main" id="main">'+topbar()+contents+'</main></div>';
   const lane = root.querySelector('.kanban');
@@ -392,7 +418,7 @@ function routeHash() {
     const id=hash.slice(7);
     return pages().some(page=>page.id===id)?{view:'page',id}:{view:'pages'};
   }
-  const views=['boards','activity','pages','tasks'];
+  const views=['home','boards','activity','pages','tasks'];
   return { view:views.includes(hash)?hash:null };
 }
 function navigate(view, id = null, updateLocation = true) {
@@ -404,8 +430,8 @@ function navigate(view, id = null, updateLocation = true) {
   if (id && view==='page') s.pageId = id;
   if (id && view==='kanban') s.boardId = id;
   if (updateLocation) {
-    const hash = view==='kanban'?'tablero/'+id:view==='page'?'pagina/'+id:view;
-    if (location.hash!=='#'+hash) history.pushState(null,'','#'+hash);
+    const hash = view==='home'?'':view==='kanban'?'#tablero/'+id:view==='page'?'#pagina/'+id:'#'+view;
+    if (location.hash!==hash) history.pushState(null,'',location.pathname+location.search+hash);
   }
   render();
 }
@@ -415,10 +441,7 @@ async function loadSpace(id, initial = false) {
   resetBoard();
   memory.set('workspace',id);
   const route = initial ? routeHash() : {};
-  const firstPage = space.pages?.[0]?.id;
-  const board = space.boards[0]?.id;
-  const fallback = demoMode ? (firstPage?'page':'pages') : (board?'kanban':'boards');
-  navigate(route.view || fallback, route.view ? route.id : demoMode ? firstPage : board, !initial || !location.hash);
+  navigate(route.view || 'home', route.id, !initial);
 }
 async function refreshSpaces() {
   const result = await api('bootstrap');
@@ -621,7 +644,7 @@ document.addEventListener('keydown', event => {
 window.addEventListener('popstate', () => {
   if (!s.space) return;
   const route=routeHash();
-  navigate(route.view||'boards',route.id,false);
+  navigate(route.view||'home',route.id,false);
 });
 document.addEventListener('dragstart', event => {
   const target=event.target.closest('[data-drag]');
